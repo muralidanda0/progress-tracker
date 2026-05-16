@@ -89,13 +89,17 @@ async function initializeFirebase() {
       storageRef: (path) => {
         return storageRef(storage, path);
       },
-      ref: (path) => {
-        const { ref } = require('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
+      ref: async (path) => {
+        const { ref } = await import('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
         return ref(database, path);
       },
       set: async (path, data) => {
         const { ref, set } = await import('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
         return set(ref(database, path), data);
+      },
+      remove: async (path) => {
+        const { ref, remove } = await import('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
+        return remove(ref(database, path));
       },
       get: async (path) => {
         const { ref, get } = await import('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
@@ -105,8 +109,8 @@ async function initializeFirebase() {
         const { ref, update } = await import('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
         return update(ref(database, path), data);
       },
-      onValue: (path, callback) => {
-        const { ref, onValue } = require('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
+      onValue: async (path, callback) => {
+        const { ref, onValue } = await import('https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js');
         return onValue(ref(database, path), callback);
       }
     };

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🎯 Placement Prep Tracker</title>
-    <link rel="stylesheet" href="styles.css?v=8">
+    <link rel="stylesheet" href="styles.css" id="main-css">
 </head>
 <body>
     <!-- ==========================================
@@ -49,7 +49,7 @@
             <div class="header-content">
                 <div class="header-left">
                     <h1>🎯 Placement Prep Tracker</h1>
-                    <p>May 16 - July 16, 2026 | 62 Days Challenge</p>
+                    <p>May 17 - July 17, 2026 | 62 Days Challenge</p>
                 </div>
                 <div class="header-right">
                     <span id="userEmail" class="user-email"></span>
@@ -60,11 +60,12 @@
 
         <!-- NAVIGATION TABS -->
         <nav class="navbar">
-            <button class="nav-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
-            <button class="nav-btn" onclick="switchTab('daily')">📝 Daily Tracker</button>
-            <button class="nav-btn" onclick="switchTab('progress')">📈 Progress</button>
-            <button class="nav-btn" onclick="switchTab('stats')">📉 Statistics</button>
-            <button class="nav-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+            <button class="nav-btn active" onclick="switchTab('dashboard', this)">📊 Dashboard</button>
+            <button class="nav-btn" onclick="switchTab('daily', this)">📝 Daily Tracker</button>
+            <button class="nav-btn" onclick="switchTab('progress', this)">📈 Progress</button>
+            <button class="nav-btn" onclick="switchTab('syllabus', this)">📚 Syllabus</button>
+            <button class="nav-btn" onclick="switchTab('stats', this)">📉 Statistics</button>
+            <button class="nav-btn" onclick="switchTab('settings', this)">⚙️ Settings</button>
         </nav>
 
         <main class="main-content">
@@ -110,7 +111,7 @@
 
                     <!-- QUICK ACTION BUTTONS -->
                     <div class="quick-actions">
-                        <button onclick="switchTab('daily')" class="btn-action">➕ Log Today's Progress</button>
+                        <button onclick="switchTab('daily', document.querySelector('.nav-btn:nth-child(2)'))" class="btn-action">➕ Log Today's Progress</button>
                         <button onclick="exportData()" class="btn-action btn-secondary">📥 Export Data</button>
                         <button onclick="resetAllData()" class="btn-action btn-danger">🔄 Reset All</button>
                     </div>
@@ -180,6 +181,49 @@
             </section>
 
             <!-- ==========================================
+                 SYLLABUS TAB
+                 ========================================== -->
+            <section id="syllabus" class="tab-content">
+                <div class="container">
+                    <h2>📚 Complete Syllabus</h2>
+
+                    <!-- Controls Row -->
+                    <div class="syllabus-controls">
+                        <div class="syllabus-filter-group">
+                            <label for="syllabusFilter">Filter by Module:</label>
+                            <select id="syllabusFilter" onchange="renderSyllabusTable()">
+                                <option value="all">All Modules (62 Days)</option>
+                                <option value="OOPs">OOPs (Days 1–14)</option>
+                                <option value="DBMS">DBMS (Days 15–28)</option>
+                                <option value="OS">OS (Days 29–35)</option>
+                                <option value="CN">CN (Days 36–42)</option>
+                                <option value="System Design">System Design (Days 43–56)</option>
+                                <option value="Final Revision">Final Revision (Days 57–62)</option>
+                            </select>
+                        </div>
+                        <div id="syllabusSummary" class="syllabus-summary"></div>
+                    </div>
+
+                    <!-- Scrollable Table -->
+                    <div class="table-wrapper">
+                        <table class="syllabus-table">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Date</th>
+                                    <th>Module</th>
+                                    <th>Topic</th>
+                                    <th>Subtopics</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="syllabusTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
                  STATISTICS TAB
                  ========================================== -->
             <section id="stats" class="tab-content">
@@ -231,9 +275,23 @@
                             </div>
                             <div class="form-group">
                                 <label for="profileStartDate">Preparation Start Date:</label>
-                                <input type="date" id="profileStartDate" value="2026-05-16">
+                                <input type="date" id="profileStartDate" value="2026-05-17">
                             </div>
                             <button onclick="saveProfile()" class="btn-primary">Save Profile</button>
+                        </div>
+                    </div>
+
+                    <!-- MODULE RESET -->
+                    <div class="settings-section">
+                        <h3>Reset Module Progress</h3>
+                        <p style="color:var(--text-secondary);font-size:14px;margin-bottom:12px;">Reset a specific module's progress back to 0%. This removes all checked topics for that module.</p>
+                        <div class="module-reset-grid">
+                            <button onclick="resetModuleData('OOPs')" class="btn-reset-module mod-oops">🔄 Reset OOPs</button>
+                            <button onclick="resetModuleData('DBMS')" class="btn-reset-module mod-dbms">🔄 Reset DBMS</button>
+                            <button onclick="resetModuleData('OS')" class="btn-reset-module mod-os">🔄 Reset OS</button>
+                            <button onclick="resetModuleData('CN')" class="btn-reset-module mod-cn">🔄 Reset CN</button>
+                            <button onclick="resetModuleData('System Design')" class="btn-reset-module mod-sd">🔄 Reset System Design</button>
+                            <button onclick="resetModuleData('Final Revision')" class="btn-reset-module mod-fr">🔄 Reset Final Revision</button>
                         </div>
                     </div>
 
@@ -296,13 +354,17 @@
 
         <!-- FOOTER -->
         <footer class="footer">
-            <p>📚 Placement Prep Tracker | May 16 - July 16, 2026</p>
+            <p>📚 Placement Prep Tracker | May 17 - July 17, 2026</p>
             <p>Keep pushing! You've got this! 💪</p>
         </footer>
     </div>
 
-    <!-- SCRIPTS -->
-    <script src="firebase-config.js?v=8"></script>
-    <script src="script.js?v=8"></script>
+    <!-- SCRIPTS: loaded directly; cache-busting via query string -->
+    <script>
+        // Generate a build timestamp so browsers always fetch the latest version
+        var _ts = Date.now();
+        document.write('<script src="firebase-config.js?v=' + _ts + '"><\/script>');
+        document.write('<script src="script.js?v=' + _ts + '"><\/script>');
+    </script>
 </body>
 </html>
