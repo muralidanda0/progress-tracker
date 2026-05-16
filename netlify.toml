@@ -1,0 +1,26 @@
+# ================================================
+# NETLIFY DEPLOYMENT CONFIGURATION
+# ================================================
+
+[build]
+  publish = "."
+  command = "echo 'Project ready for deployment'"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  NODE_ENV = "production"
+
+# Cache settings
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "max-age=3600"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "max-age=0, no-cache, no-store, must-revalidate"

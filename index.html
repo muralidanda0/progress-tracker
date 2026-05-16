@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Placement Prep Tracker</title>
+    <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+    <!-- ==========================================
+         AUTHENTICATION SECTION (Login/Signup)
+         ========================================== -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-box">
+            <h1>🎯 Placement Prep Tracker</h1>
+            <p>Your 2-Month Preparation Journey</p>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="loginForm" class="auth-form active">
+                <input type="email" id="loginEmail" placeholder="Email" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button onclick="loginUser()" class="btn-primary">Login</button>
+                <p class="auth-message" id="loginMessage"></p>
+            </div>
+
+            <!-- SIGNUP FORM -->
+            <div id="signupForm" class="auth-form">
+                <input type="text" id="signupName" placeholder="Your Name" required>
+                <input type="email" id="signupEmail" placeholder="Email" required>
+                <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" required>
+                <input type="password" id="signupConfirmPassword" placeholder="Confirm Password" required>
+                <button onclick="signupUser()" class="btn-primary">Create Account</button>
+                <p class="auth-message" id="signupMessage"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MAIN APPLICATION SECTION
+         ========================================== -->
+    <div id="appContainer" class="app-container" style="display: none;">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>🎯 Placement Prep Tracker</h1>
+                    <p>May 16 - July 16, 2026 | 62 Days Challenge</p>
+                </div>
+                <div class="header-right">
+                    <span id="userEmail" class="user-email"></span>
+                    <button onclick="logoutUser()" class="btn-logout">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="navbar">
+            <button class="nav-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-btn" onclick="switchTab('daily')">📝 Daily Tracker</button>
+            <button class="nav-btn" onclick="switchTab('progress')">📈 Progress</button>
+            <button class="nav-btn" onclick="switchTab('stats')">📉 Statistics</button>
+            <button class="nav-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- ==========================================
+                 DASHBOARD TAB
+                 ========================================== -->
+            <section id="dashboard" class="tab-content active">
+                <div class="container">
+                    <!-- STATS CARDS -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Days Completed</h3>
+                            <div class="stat-value" id="statDaysCompleted">0</div>
+                            <p class="stat-label">out of 62</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Overall Progress</h3>
+                            <div class="stat-value" id="statOverallProgress">0%</div>
+                            <p class="stat-label">Completion</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Study Streak</h3>
+                            <div class="stat-value" id="statStreak">0</div>
+                            <p class="stat-label">days</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Topics Covered</h3>
+                            <div class="stat-value" id="statTopicsCovered">0</div>
+                            <p class="stat-label">out of 8</p>
+                        </div>
+                    </div>
+
+                    <!-- OVERALL PROGRESS BAR -->
+                    <div class="progress-section">
+                        <h2>Overall Preparation Progress</h2>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="overallProgressBar" style="width: 0%;">
+                                <span class="progress-text" id="progressText">0%</span>
+                            </div>
+                        </div>
+                        <p class="progress-info">You're making great progress! Keep it up! 💪</p>
+                    </div>
+
+                    <!-- QUICK ACTION BUTTONS -->
+                    <div class="quick-actions">
+                        <button onclick="switchTab('daily')" class="btn-action">➕ Log Today's Progress</button>
+                        <button onclick="exportData()" class="btn-action btn-secondary">📥 Export Data</button>
+                        <button onclick="resetAllData()" class="btn-action btn-danger">🔄 Reset All</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 DAILY TRACKER TAB
+                 ========================================== -->
+            <section id="daily" class="tab-content">
+                <div class="container">
+                    <h2>📝 Daily Progress Tracker</h2>
+
+                    <!-- DATE SELECTOR -->
+                    <div class="date-selector">
+                        <label for="trackerDate">Select Date:</label>
+                        <input type="date" id="trackerDate" onchange="loadDayData()">
+                        <span class="current-day" id="currentDayLabel">Day 0</span>
+                    </div>
+
+                    <!-- PENDING TOPICS -->
+                    <div class="pending-topics-section" id="pendingTopicsSection" style="display: none;">
+                        <h3 style="color: var(--warning-color);">⚠️ Pending Topics from Previous Days</h3>
+                        <div class="topics-checklist" id="pendingTopicsContainer">
+                            <!-- Dynamically generated pending topics go here -->
+                        </div>
+                    </div>
+
+                    <!-- TODAY'S TOPICS -->
+                    <div class="topics-section">
+                        <h3 id="todayTopicsHeader">Today's Topics</h3>
+                        <div class="topics-checklist" id="todayTopicsContainer">
+                            <!-- Dynamically generated today's topics go here -->
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="action-buttons">
+                        <button onclick="saveDayData()" class="btn-primary">✅ Save Progress</button>
+                        <button onclick="clearDayForm()" class="btn-secondary">Clear Form</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PROGRESS TAB
+                 ========================================== -->
+            <section id="progress" class="tab-content">
+                <div class="container">
+                    <h2>📈 Topic-wise Progress</h2>
+
+                    <!-- TOPIC PROGRESS CARDS -->
+                    <div class="topic-progress-grid" id="topicProgressGrid"></div>
+
+                    <!-- WEEKLY SUMMARY -->
+                    <div class="weekly-summary">
+                        <h3>Weekly Summary</h3>
+                        <div class="week-cards" id="weekCards"></div>
+                    </div>
+
+                    <!-- CALENDAR VIEW -->
+                    <div class="calendar-section">
+                        <h3>Activity Calendar</h3>
+                        <div class="calendar" id="activityCalendar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 STATISTICS TAB
+                 ========================================== -->
+            <section id="stats" class="tab-content">
+                <div class="container">
+                    <h2>📉 Detailed Statistics</h2>
+
+                    <!-- METRICS -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <h3>Days Studied</h3>
+                            <div class="metric-value" id="dayStudied">0</div>
+                            <p>days</p>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Consistency</h3>
+                            <div class="metric-value" id="consistency">0%</div>
+                            <p>active days</p>
+                        </div>
+                    </div>
+
+                    <!-- TOPIC STATISTICS -->
+                    <div class="topic-stats">
+                        <h3>Topics Mastery Level</h3>
+                        <div id="topicStatsContainer"></div>
+                    </div>
+
+                    <!-- RECENT ENTRIES -->
+                    <div class="recent-entries">
+                        <h3>Recent Entries</h3>
+                        <div id="recentEntriesList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SETTINGS TAB
+                 ========================================== -->
+            <section id="settings" class="tab-content">
+                <div class="container">
+                    <h2>⚙️ Settings & Help</h2>
+
+                    <!-- PROFILE SETTINGS -->
+                    <div class="settings-section">
+                        <h3>Profile Information</h3>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label for="profileName">Full Name:</label>
+                                <input type="text" id="profileName" placeholder="Your Name">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileStartDate">Preparation Start Date:</label>
+                                <input type="date" id="profileStartDate" value="2026-05-16">
+                            </div>
+                            <button onclick="saveProfile()" class="btn-primary">Save Profile</button>
+                        </div>
+                    </div>
+
+                    <!-- DATA MANAGEMENT -->
+                    <div class="settings-section">
+                        <h3>Data Management</h3>
+                        <div class="button-group">
+                            <button onclick="exportData()" class="btn-action">📥 Export Data (JSON)</button>
+                            <button onclick="downloadCSV()" class="btn-action btn-secondary">📊 Download CSV</button>
+                            <button onclick="clearAllData()" class="btn-action btn-danger">🗑️ Clear All Data</button>
+                        </div>
+                    </div>
+
+                    <!-- HELP & GUIDE -->
+                    <div class="settings-section">
+                        <h3>Help & Guide</h3>
+                        <div class="help-content">
+                            <h4>How to Use the Tracker:</h4>
+                            <ol>
+                                <li>Go to <strong>Daily Tracker</strong> tab</li>
+                                <li>Select the date using the date picker</li>
+                                <li>Check the boxes for today's topics and any pending topics from previous days</li>
+                                <li>Add notes about what you learned</li>
+                                <li>Click <strong>Save Progress</strong></li>
+                            </ol>
+
+                            <h4>Tips for Success:</h4>
+                            <ul>
+                                <li>Check at least one topic every day</li>
+                                <li>Maintain your study streak</li>
+                                <li>Review your progress weekly</li>
+                                <li>Update notes for better recall</li>
+                            </ul>
+
+                            <h4>Your Study Plan Modules:</h4>
+                            <ul>
+                                <li><strong>OOPs Fundamentals</strong> - Week 1-2</li>
+                                <li><strong>DBMS</strong> - Week 3-4</li>
+                                <li><strong>Operating Systems</strong> - Week 5</li>
+                                <li><strong>Computer Networks</strong> - Week 6</li>
+                                <li><strong>System Design</strong> - Week 7-8</li>
+                                <li><strong>Final Revision</strong> - End of Schedule</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- ABOUT -->
+                    <div class="settings-section">
+                        <h3>About This App</h3>
+                        <p>
+                            <strong>Placement Prep Tracker v1.0</strong><br>
+                            Your personal guide for 2-month intensive placement preparation.<br>
+                            Built with Firebase & Web Technologies.<br>
+                            <em>All your data is secure and stored in the cloud.</em>
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>📚 Placement Prep Tracker | May 16 - July 16, 2026</p>
+            <p>Keep pushing! You've got this! 💪</p>
+        </footer>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="firebase-config.js?v=8"></script>
+    <script src="script.js?v=8"></script>
+</body>
+</html>
